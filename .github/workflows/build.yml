@@ -21,6 +21,18 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Ensure python3.11 command exists
+        run: |
+          if ! command -v python3.11 >/dev/null 2>&1; then
+            sudo ln -sf "$(which python3)" /usr/local/bin/python3.11
+          fi
+          python3.11 --version
+
       - name: Set up Android SDK & NDK
         uses: android-actions/setup-android@v4
 
