@@ -51,10 +51,23 @@ jobs:
             ${{ runner.os }}-gradle-
 
       - name: Create API_KEYS file
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+          APP_HASH: ${{ secrets.APP_HASH }}
         run: |
+          CLEAN_ID="$(printf '%s' "$APP_ID" | tr -d '[:space:]"')"
+          CLEAN_HASH="$(printf '%s' "$APP_HASH" | tr -d '[:space:]"')"
+          if [ -z "$CLEAN_ID" ] || ! printf '%s' "$CLEAN_ID" | grep -Eq '^[0-9]+$'; then
+            echo "::error::APP_ID secret is missing or not a valid integer. Add it under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          if [ -z "$CLEAN_HASH" ]; then
+            echo "::error::APP_HASH secret is missing. Add it under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
           cat <<EOF > API_KEYS
-          APP_ID=${{ secrets.APP_ID }}
-          APP_HASH=${{ secrets.APP_HASH }}
+          APP_ID=${CLEAN_ID}
+          APP_HASH="${CLEAN_HASH}"
           MAPS_V2_API=placeholder
           EOF
 
