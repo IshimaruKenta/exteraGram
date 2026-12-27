@@ -35,6 +35,7 @@ import androidx.dynamicanimation.animation.SpringForce;
 
 import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.config.BottomNavigationBar;
+import com.exteragram.messenger.utils.ui.MonetUtils;
 import com.exteragram.messenger.utils.ui.material.Material3Tokens;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -60,13 +61,14 @@ public final class MainTabsUiHelper {
     private static final int MATERIAL3_NAV_BAR_CONTAINER_HEIGHT_DP = 64;
     private static final int MATERIAL3_NAV_BAR_ICON_ONLY_CONTAINER_HEIGHT_DP = 56;
     private static final int MATERIAL3_NAV_BAR_ITEM_PADDING_VERTICAL_DP = 6;
-    private static final int MATERIAL3_NAV_BAR_ACTIVE_INDICATOR_WIDTH_DP = 56;
+    private static final int MATERIAL3_NAV_BAR_ACTIVE_INDICATOR_WIDTH_DP = 64;
     private static final int MATERIAL3_NAV_BAR_ACTIVE_INDICATOR_HEIGHT_DP = 32;
     private static final int MATERIAL3_NAV_BAR_ACTIVE_INDICATOR_MARGIN_HORIZONTAL_DP = 4;
     private static final int MATERIAL3_NAV_BAR_ACTIVE_INDICATOR_LABEL_PADDING_DP = 4;
     private static final int MATERIAL3_NAV_BAR_LABEL_HEIGHT_DP = 16;
     private static final float MATERIAL3_NAV_BAR_LABEL_LETTER_SPACING = 0.04166667f;
-    private static final float MATERIAL3_NAV_BAR_ACTIVE_INDICATOR_ALPHA = 0.125f;
+    private static final float MATERIAL3_NAV_BAR_ACTIVE_INDICATOR_ALPHA = 0.18f;
+    private static final float MATERIAL3_NAV_BAR_ACTIVE_INDICATOR_COLORFUL_ALPHA = 0.26f;
     private static final float MATERIAL3_NAV_BAR_SPRING_MIN_VISIBLE_CHANGE = 0.01f;
     private static final float FLOATING_SELECTED_BACKGROUND_SCALE_FROM = 0.6f;
 
@@ -225,8 +227,8 @@ public final class MainTabsUiHelper {
         return new SpringAnimation(target, property)
                 .setMinimumVisibleChange(MATERIAL3_NAV_BAR_SPRING_MIN_VISIBLE_CHANGE)
                 .setSpring(new SpringForce(0f)
-                        .setDampingRatio(Material3Tokens.DEFAULT_SPATIAL_DAMPING)
-                        .setStiffness(Material3Tokens.DEFAULT_SPATIAL_STIFFNESS));
+                        .setDampingRatio(Material3Tokens.EXPRESSIVE_SPATIAL_DAMPING)
+                        .setStiffness(Material3Tokens.EXPRESSIVE_SPATIAL_STIFFNESS));
     }
 
     public static <K> SpringAnimation createMaterial3ColorSpring(K target, FloatPropertyCompat<K> property) {
@@ -246,7 +248,10 @@ public final class MainTabsUiHelper {
     }
 
     public static int getMainTabSelectedIndicatorColor(int color, float alpha) {
-        return Theme.multAlpha(color, MATERIAL3_NAV_BAR_ACTIVE_INDICATOR_ALPHA * alpha);
+        final float baseAlpha = MonetUtils.isColorfulMode()
+                ? MATERIAL3_NAV_BAR_ACTIVE_INDICATOR_COLORFUL_ALPHA
+                : MATERIAL3_NAV_BAR_ACTIVE_INDICATOR_ALPHA;
+        return Theme.multAlpha(color, baseAlpha * alpha);
     }
 
     public static void setMainTabSelectedIndicatorBounds(RectF out, float viewWidth, int viewHeight, float sizeProgress) {

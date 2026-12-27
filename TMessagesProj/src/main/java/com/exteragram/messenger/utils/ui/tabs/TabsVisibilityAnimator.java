@@ -90,8 +90,8 @@ public final class TabsVisibilityAnimator {
         if (animated) {
             final boolean material3 = MainTabsUiHelper.isMaterial3NavigationBar();
             positionSpring.getSpring()
-                    .setStiffness(material3 ? Material3Tokens.STANDARD_SPATIAL_STIFFNESS : Material3Tokens.DEFAULT_SPATIAL_STIFFNESS)
-                    .setDampingRatio(material3 ? Material3Tokens.STANDARD_SPATIAL_DAMPING : Material3Tokens.DEFAULT_SPATIAL_DAMPING);
+                    .setStiffness(material3 ? Material3Tokens.EXPRESSIVE_SPATIAL_STIFFNESS : Material3Tokens.DEFAULT_SPATIAL_STIFFNESS)
+                    .setDampingRatio(material3 ? Material3Tokens.EXPRESSIVE_SPATIAL_DAMPING : Material3Tokens.DEFAULT_SPATIAL_DAMPING);
             positionSpring.animateToFinalPosition(toValue);
             if (alphaSpring != null) {
                 alphaSpring.animateToFinalPosition(toValue);

@@ -6,7 +6,7 @@ actionBarActionModeReaction=n1_900
 actionBarActionModeReactionDot=n1_200
 actionBarActionModeReactionText=mWhite
 actionBarBrowser=n1_900
-actionBarDefault=n1_900
+actionBarDefault=n2_900
 actionBarDefaultArchived=n2_800
 actionBarDefaultArchivedIcon=n1_10
 actionBarDefaultArchivedSearch=n1_10
@@ -122,7 +122,7 @@ chat_inAudioSeekbarFill=a1_200
 chat_inAudioSeekbarSelected=n2_500
 chat_inAudioSelectedProgress=a1_200
 chat_inAudioTitleText=n1_50
-chat_inBubble=n1_800(l=70)
+chat_inBubble=n2_800(l=82)
 chat_inBubbleSelected=n2_700
 chat_inBubbleSelectedOverlay=n2_700(a=10)
 chat_inBubbleShadow=0
@@ -413,7 +413,7 @@ contextProgressOuter1=n1_900
 contextProgressOuter2=a1_200
 contextProgressOuter3=a1_200
 contextProgressOuter4=n1_900
-dialogBackground=n1_900
+dialogBackground=n2_900
 dialogBackgroundGray=n1_900
 dialogButton=a1_200
 dialogButtonSelector=n2_700 (a=80)
@@ -633,7 +633,7 @@ voipgroup_actionBarItemsSelector=n2_800
 voipgroup_actionBarUnscrolled=n1_900
 voipgroup_checkMenu=a1_200
 voipgroup_connectingProgress=a2_100
-voipgroup_dialogBackground=n1_900
+voipgroup_dialogBackground=n2_900
 voipgroup_disabledButton=n2_800
 voipgroup_disabledButtonActive=n2_800
 voipgroup_disabledButtonActiveScrolled=n2_800
@@ -690,7 +690,7 @@ voipgroup_windowBackgroundWhiteInputField=mWhite
 voipgroup_windowBackgroundWhiteInputFieldActivated=mWhite
 windowBackgroundCheckText=a1_100
 windowBackgroundChecked=a1_700
-windowBackgroundGray=n1_900(l=80)
+windowBackgroundGray=n1_900(l=65)
 windowBackgroundGrayShadow=0
 windowBackgroundUnchecked=a1_700
 windowBackgroundWhite=n1_900

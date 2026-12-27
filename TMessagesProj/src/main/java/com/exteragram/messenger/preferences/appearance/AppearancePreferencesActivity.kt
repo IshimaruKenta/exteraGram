@@ -94,7 +94,8 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         NEW_NAVIGATION_BAR_STYLE,
         NEW_FAB_STYLE,
         NEW_PROFILE_ACTIONS_STYLE,
-        NEW_PLAYER_STYLE;
+        NEW_PLAYER_STYLE,
+        COLORFUL_MONET;
 
         val id: Int = ordinal + 1
     }
@@ -131,6 +132,9 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
             markNew("Appearance-M3Styles-ProfileButtons")
             add(AppearanceItem.NEW_PLAYER_STYLE, R.string.NewPlayerStyle, ::newPlayerStyle)
             markNew("Appearance-M3Styles-Player")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                add(AppearanceItem.COLORFUL_MONET, R.string.ColorfulMonet, ::colorfulMonet)
+            }
         }
 
     override fun initializeOptionStrings() {
@@ -313,6 +317,13 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
             AppearanceItem.MD3_STYLES, AppearanceItem.NEW_LOADING_STYLE, AppearanceItem.NEW_SLIDER_STYLE, AppearanceItem.NEW_SWITCH_STYLE,
             AppearanceItem.NEW_CHAT_HEADER_STYLE, AppearanceItem.NEW_NAVIGATION_BAR_STYLE, AppearanceItem.NEW_FAB_STYLE,
             AppearanceItem.NEW_PROFILE_ACTIONS_STYLE, AppearanceItem.NEW_PLAYER_STYLE -> md3Styles.onClick(item)
+            AppearanceItem.COLORFUL_MONET -> {
+                md3Styles.onClick(item)
+                Theme.refreshMonetColors()
+                if (Theme.isCurrentThemeMonet() || Theme.isCurrentAccentMonet()) {
+                    Theme.applyTheme(Theme.getActiveTheme(), Theme.isCurrentThemeNight())
+                }
+            }
             AppearanceItem.GOOEY_AVATAR_ANIMATION -> toggleBooleanSettingAndRefresh(item) { gooeyAvatarAnimation = it }
             AppearanceItem.CUSTOM_THEMES -> toggleBooleanSettingAndRefresh(item) { customThemes = it }
             AppearanceItem.FORCE_SNOW -> {

@@ -122,7 +122,7 @@ chat_inAudioSeekbarFill=a1_200
 chat_inAudioSeekbarSelected=n2_500
 chat_inAudioSelectedProgress=a1_200
 chat_inAudioTitleText=n1_50
-chat_inBubble=n1_900
+chat_inBubble=n2_800(l=72)
 chat_inBubbleSelected=n2_700
 chat_inBubbleSelectedOverlay=n2_700(a=10)
 chat_inBubbleShadow=0
@@ -693,7 +693,7 @@ windowBackgroundChecked=a1_700
 windowBackgroundGray=mBlack
 windowBackgroundGrayShadow=0
 windowBackgroundUnchecked=a1_700
-windowBackgroundWhite=n1_900 (l=30)
+windowBackgroundWhite=n2_900 (l=42)
 windowBackgroundWhiteBlackText=n1_50
 windowBackgroundWhiteBlueButton=a1_100
 windowBackgroundWhiteBlueHeader=a1_200

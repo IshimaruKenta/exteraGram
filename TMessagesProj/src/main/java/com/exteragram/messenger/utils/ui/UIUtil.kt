@@ -57,7 +57,7 @@ object UIUtil {
 
     private const val FAB_SIZE_DEFAULT = 56
     private const val FAB_SIZE_MINI = 40
-    private const val FAB_SQUARE_CORNER_RADIUS_FACTOR = 16
+    private const val FAB_SQUARE_CORNER_RADIUS_FACTOR = 18
     private const val RIPPLE_PRESS_GAP = 4f
 
     private val scaleAnimatorRelayoutListeners = WeakHashMap<View, View.OnLayoutChangeListener>()

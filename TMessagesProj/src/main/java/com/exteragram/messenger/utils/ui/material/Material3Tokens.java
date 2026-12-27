@@ -14,6 +14,8 @@
 
 package com.exteragram.messenger.utils.ui.material;
 
+import android.view.animation.Interpolator;
+
 import androidx.dynamicanimation.animation.FloatValueHolder;
 import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
@@ -24,6 +26,8 @@ public final class Material3Tokens {
 
     public static final float FAST_SPATIAL_DAMPING = 0.6f;
     public static final float FAST_SPATIAL_STIFFNESS = 800f;
+    public static final float EXPRESSIVE_SPATIAL_DAMPING = 0.72f;
+    public static final float EXPRESSIVE_SPATIAL_STIFFNESS = 500f;
     public static final float DEFAULT_SPATIAL_DAMPING = 0.8f;
     public static final float DEFAULT_SPATIAL_STIFFNESS = 380f;
     public static final float STANDARD_SPATIAL_DAMPING = 0.9f;
@@ -49,5 +53,28 @@ public final class Material3Tokens {
         spring.setStartValue(from);
         spring.getSpring().setFinalPosition(to);
         spring.start();
+    }
+
+    public static Interpolator createSpringInterpolator(float dampingRatio, float stiffness) {
+        final double omega0 = Math.sqrt(stiffness);
+        final double zeta = Math.max(0.01, Math.min(0.999, dampingRatio));
+        final double omegaD = omega0 * Math.sqrt(1.0 - zeta * zeta);
+        final double durationSec = 0.45;
+        final double endDecay = Math.exp(-zeta * omega0 * durationSec);
+        final double endValue = 1.0 - endDecay * (Math.cos(omegaD * durationSec)
+                + (zeta * omega0 / omegaD) * Math.sin(omegaD * durationSec));
+        return input -> {
+            if (input <= 0f) {
+                return 0f;
+            }
+            if (input >= 1f) {
+                return 1f;
+            }
+            final double t = input * durationSec;
+            final double decay = Math.exp(-zeta * omega0 * t);
+            final double value = 1.0 - decay * (Math.cos(omegaD * t)
+                    + (zeta * omega0 / omegaD) * Math.sin(omegaD * t));
+            return (float) (value / endValue);
+        };
     }
 }
