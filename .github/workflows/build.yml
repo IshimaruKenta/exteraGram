@@ -8,6 +8,8 @@ on:
 jobs:
   build-debug:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -108,3 +110,10 @@ jobs:
         with:
           name: exteraGram-arm64-debug
           path: TMessagesProj/build/outputs/apk/fullArm64/debug/*.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          files: TMessagesProj/build/outputs/apk/fullArm64/debug/*.apk
+          generate_release_notes: true
