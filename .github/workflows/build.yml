@@ -69,7 +69,25 @@ jobs:
           APP_ID=${CLEAN_ID}
           APP_HASH="${CLEAN_HASH}"
           MAPS_V2_API=placeholder
+          SIGNING_KEY_STORE_PASSWORD=android
+          SIGNING_KEY_ALIAS=androiddebugkey
+          SIGNING_KEY_PASSWORD=android
           EOF
+
+      - name: Generate throwaway debug keystore
+        run: |
+          mkdir -p TMessagesProj/config
+          keytool -genkeypair \
+            -v \
+            -keystore TMessagesProj/config/exteraGram.jks \
+            -storetype JKS \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
 
       - name: Make gradlew executable
         run: chmod +x gradlew
