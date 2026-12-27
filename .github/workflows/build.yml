@@ -89,6 +89,12 @@ jobs:
             -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
 
+      - name: Generate debug google-services.json for .custom package
+        run: |
+          mkdir -p TMessagesProj/src/debug
+          sed 's/"com\.exteragram\.messenger"/"com.exteragram.messenger.custom"/g' \
+            TMessagesProj/google-services.json > TMessagesProj/src/debug/google-services.json
+
       - name: Make gradlew executable
         run: chmod +x gradlew
 
