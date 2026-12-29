@@ -6118,6 +6118,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             @Override
             public void onScrollStateChanged(RecyclerView recyclerView, int newState) {
                 if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+                    clearPausedScrollState();
                     AndroidUtilities.hideKeyboard(getParentActivity().getCurrentFocus());
                 }
                 if (openingAvatar && newState != RecyclerView.SCROLL_STATE_SETTLING) {
@@ -10316,6 +10317,103 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         }
     }
 
+    private int pausedScrollPosition = RecyclerView.NO_POSITION;
+    private int pausedScrollOffset;
+    private int pausedInnerScrollPosition = RecyclerView.NO_POSITION;
+    private int pausedInnerScrollOffset;
+    private boolean pendingRestorePausedScroll;
+
+    private void savePausedScrollState() {
+        pausedScrollPosition = RecyclerView.NO_POSITION;
+        pausedInnerScrollPosition = RecyclerView.NO_POSITION;
+        pendingRestorePausedScroll = false;
+        if (!fragmentOpened || isSettings() || listView == null || layoutManager == null || listView.getChildCount() == 0) {
+            return;
+        }
+        View topChild = null;
+        int topPos = RecyclerView.NO_POSITION;
+        int minTop = Integer.MAX_VALUE;
+        for (int i = 0; i < listView.getChildCount(); i++) {
+            final View child = listView.getChildAt(i);
+            if (child == null) {
+                continue;
+            }
+            int pos = listView.getChildAdapterPosition(child);
+            if (pos == RecyclerView.NO_POSITION) {
+                RecyclerView.ViewHolder holder = listView.findContainingViewHolder(child);
+                if (holder != null) {
+                    pos = holder.getLayoutPosition();
+                }
+            }
+            final int top = layoutManager.getDecoratedTop(child);
+            if (pos != RecyclerView.NO_POSITION && top < minTop) {
+                minTop = top;
+                topPos = pos;
+                topChild = child;
+            }
+        }
+        if (topChild != null && topPos != RecyclerView.NO_POSITION) {
+            pausedScrollPosition = topPos;
+            pausedScrollOffset = minTop;
+            pendingRestorePausedScroll = true;
+        }
+        if (sharedMediaLayout != null && sharedMediaLayoutAttached) {
+            RecyclerListView innerListView = sharedMediaLayout.getCurrentListView();
+            if (innerListView != null && innerListView.getLayoutManager() instanceof LinearLayoutManager && innerListView.getChildCount() > 0) {
+                View innerTopChild = null;
+                int innerTopPos = RecyclerView.NO_POSITION;
+                int innerMinTop = Integer.MAX_VALUE;
+                for (int i = 0; i < innerListView.getChildCount(); i++) {
+                    final View child = innerListView.getChildAt(i);
+                    if (child == null) {
+                        continue;
+                    }
+                    int pos = innerListView.getChildAdapterPosition(child);
+                    if (pos == RecyclerView.NO_POSITION) {
+                        RecyclerView.ViewHolder holder = innerListView.findContainingViewHolder(child);
+                        if (holder != null) {
+                            pos = holder.getLayoutPosition();
+                        }
+                    }
+                    if (pos != RecyclerView.NO_POSITION && child.getTop() < innerMinTop) {
+                        innerMinTop = child.getTop();
+                        innerTopPos = pos;
+                        innerTopChild = child;
+                    }
+                }
+                if (innerTopChild != null && innerTopPos != RecyclerView.NO_POSITION) {
+                    pausedInnerScrollPosition = innerTopPos;
+                    pausedInnerScrollOffset = innerTopChild.getTop() - innerListView.getPaddingTop();
+                }
+            }
+        }
+    }
+
+    private void restorePausedScrollState(boolean clearAfter) {
+        if (!pendingRestorePausedScroll || listView == null || layoutManager == null) {
+            return;
+        }
+        if (pausedScrollPosition >= 0 && listAdapter != null && pausedScrollPosition < listAdapter.getItemCount()) {
+            layoutManager.scrollToPositionWithOffset(pausedScrollPosition, pausedScrollOffset - listView.getPaddingTop());
+        }
+        if (pausedInnerScrollPosition >= 0 && sharedMediaLayout != null) {
+            RecyclerListView innerListView = sharedMediaLayout.getCurrentListView();
+            if (innerListView != null && innerListView.getLayoutManager() instanceof LinearLayoutManager innerLm
+                    && innerListView.getAdapter() != null && pausedInnerScrollPosition < innerListView.getAdapter().getItemCount()) {
+                innerLm.scrollToPositionWithOffset(pausedInnerScrollPosition, pausedInnerScrollOffset);
+            }
+        }
+        if (clearAfter) {
+            clearPausedScrollState();
+        }
+    }
+
+    private void clearPausedScrollState() {
+        pausedScrollPosition = RecyclerView.NO_POSITION;
+        pausedInnerScrollPosition = RecyclerView.NO_POSITION;
+        pendingRestorePausedScroll = false;
+    }
+
     @Override
     public void onResume() {
         super.onResume();
@@ -10327,9 +10425,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         }
         invalidateIsInLandscapeMode();
         if (listAdapter != null) {
-            // saveScrollPosition();
-            firstLayout = true;
-            listAdapter.notifyDataSetChanged();
+            if (fragmentOpened && !isSettings() && listView != null && listView.getChildCount() > 0) {
+                AndroidUtilities.updateVisibleRows(listView);
+                restorePausedScrollState(false);
+            } else {
+                // saveScrollPosition();
+                firstLayout = true;
+                listAdapter.notifyDataSetChanged();
+            }
         }
         if (!parentLayout.isInPreviewMode() && blurredView != null && blurredView.getVisibility() == View.VISIBLE) {
             blurredView.setVisibility(View.GONE);
@@ -10374,6 +10477,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onPause() {
         super.onPause();
+        savePausedScrollState();
         if (undoView != null) {
             undoView.hide(true, 0);
         }
@@ -10586,6 +10690,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             }
         }
         transitionAnimationInProress = false;
+        if (isOpen && backward && pendingRestorePausedScroll) {
+            restorePausedScrollState(true);
+            checkListViewScroll();
+            needLayout(false);
+        }
         checkPhotoDescriptionAlpha();
     }
 
@@ -16439,8 +16548,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             int position = -1;
             int top = Integer.MAX_VALUE;
             for (int i = 0; i < listView.getChildCount(); i++) {
-                int childPosition = listView.getChildAdapterPosition(listView.getChildAt(i));
                 View child = listView.getChildAt(i);
+                int childPosition = listView.getChildAdapterPosition(child);
+                if (childPosition == RecyclerListView.NO_POSITION) {
+                    RecyclerView.ViewHolder holder = listView.findContainingViewHolder(child);
+                    if (holder != null) {
+                        childPosition = holder.getLayoutPosition();
+                    }
+                }
                 if (childPosition != RecyclerListView.NO_POSITION && child.getTop() < top) {
                     view = child;
                     position = childPosition;
@@ -16581,6 +16696,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             fragmentOpened = true;
             invalidateScroll = true;
             fragmentView.requestLayout();
+        }
+        if (pendingRestorePausedScroll) {
+            restorePausedScrollState(true);
+            checkListViewScroll();
+            needLayout(false);
         }
     }
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 13.2.4 (7305)
+
+- Fixed the group profile Members tab snapping/resetting back to the top with the header expanded when pressing Back from a member's profile.
+
 ## 13.2.3 (7304)
 
 - Removed the "Create Group with <Name>" row from the Groups in common screen.
