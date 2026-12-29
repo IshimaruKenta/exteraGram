@@ -1361,6 +1361,19 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                         Bundle args = new Bundle();
                         if (peerId > 0) {
                             args.putLong("user_id", peerId);
+                            if (type == TYPE_USERS && currentChat != null && currentChat.megagroup && !currentChat.gigagroup
+                                    && ChatObject.canBlockUsers(currentChat)) {
+                                boolean canBanMember = true;
+                                if (participant instanceof TLRPC.TL_channelParticipantCreator
+                                        || participant instanceof TLRPC.TL_channelParticipantSelf
+                                        || (participant instanceof TLRPC.TL_channelParticipantAdmin && !((TLRPC.TL_channelParticipantAdmin) participant).can_edit)
+                                        || participant instanceof TLRPC.TL_chatParticipantCreator) {
+                                    canBanMember = false;
+                                }
+                                if (canBanMember) {
+                                    args.putLong("ban_chat_id", currentChat.id);
+                                }
+                            }
                         } else {
                             args.putLong("chat_id", -peerId);
                         }

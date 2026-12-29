@@ -43643,6 +43643,11 @@ public class ChatActivity extends BaseFragment implements
                 Bundle args = new Bundle();
                 args.putLong("user_id", user.id);
                 args.putBoolean("expandPhoto", expandPhoto);
+                if (user.id != getUserConfig().getClientUserId()
+                        && currentChat != null && currentChat.megagroup && !currentChat.gigagroup
+                        && ChatObject.canBlockUsers(currentChat)) {
+                    args.putLong("ban_chat_id", currentChat.id);
+                }
                 ProfileActivity fragment = new ProfileActivity(args);
                 fragment.setPlayProfileAnimation(currentUser != null && currentUser.id == user.id ? 1 : 0);
                 AndroidUtilities.setAdjustResizeToNothing(getParentActivity(), classGuid);
@@ -46102,6 +46107,10 @@ public class ChatActivity extends BaseFragment implements
             args.putLong("user_id", uid);
             if (currentEncryptedChat != null && uid == currentUser.id) {
                 args.putLong("dialog_id", dialog_id);
+            }
+            if (currentChat != null && currentChat.megagroup && !currentChat.gigagroup
+                    && ChatObject.canBlockUsers(currentChat)) {
+                args.putLong("ban_chat_id", currentChat.id);
             }
             ProfileActivity fragment = new ProfileActivity(args);
             fragment.setPlayProfileAnimation(currentUser != null && currentUser.id == uid ? 1 : 0);

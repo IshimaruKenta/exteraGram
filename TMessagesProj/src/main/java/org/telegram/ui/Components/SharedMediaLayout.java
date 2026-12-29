@@ -3058,6 +3058,20 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                         }
                         Bundle args = new Bundle();
                         args.putLong("user_id", user_id);
+                        TLRPC.Chat currentChat = delegate != null ? delegate.getCurrentChat() : null;
+                        if (currentChat != null && currentChat.megagroup && !currentChat.gigagroup
+                                && ChatObject.canBlockUsers(currentChat)) {
+                            boolean canBanMember = true;
+                            if (object instanceof TLRPC.TL_channelParticipantCreator
+                                    || object instanceof TLRPC.TL_channelParticipantSelf
+                                    || (object instanceof TLRPC.TL_channelParticipantAdmin && !((TLRPC.TL_channelParticipantAdmin) object).can_edit)
+                                    || object instanceof TLRPC.TL_chatParticipantCreator) {
+                                canBanMember = false;
+                            }
+                            if (canBanMember) {
+                                args.putLong("ban_chat_id", currentChat.id);
+                            }
+                        }
                         profileActivity.presentFragment(new ProfileActivity(args));
                     }
                 } else if (mediaPage.selectedType == TAB_COMMON_GROUPS && view instanceof ProfileSearchCell) {

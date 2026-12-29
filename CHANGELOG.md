@@ -1,5 +1,10 @@
 # Changelog
 
+## 13.2.5 (7306)
+
+- Restored the sticky "Ban from the group" bar when opening a member's profile from a group (Members tab, member search, Manage Group members list, or group chat) where you have admin ban permissions.
+- Updated the GitHub Release APK filename to include the app version number (`exteraGram-<version>-full-arm64-v8a.apk`) instead of only the date.
+
 ## 13.2.4 (7305)
 
 - Fixed the group profile Members tab snapping/resetting back to the top with the header expanded when pressing Back from a member's profile.

@@ -5454,72 +5454,103 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         banFromGroupBar = null;
         if (banFromGroup != 0) {
             TLRPC.Chat chat = getMessagesController().getChat(banFromGroup);
-            if (currentChannelParticipant == null) {
-                TLRPC.TL_channels_getParticipant req = new TLRPC.TL_channels_getParticipant();
-                req.channel = MessagesController.getInputChannel(chat);
-                req.participant = getMessagesController().getInputPeer(userId);
-                getConnectionsManager().sendRequest(req, (response, error) -> {
-                    if (response != null) {
-                        AndroidUtilities.runOnUIThread(() -> currentChannelParticipant = ((TLRPC.TL_channels_channelParticipant) response).participant);
-                    }
-                });
-            }
-            FrameLayout frameLayout1 = new FrameLayout(context) {
-                @Override
-                protected void onDraw(Canvas canvas) {
-                    int bottom = Theme.chat_composeShadowDrawable.getIntrinsicHeight();
-                    Theme.chat_composeShadowDrawable.setBounds(0, 0, getMeasuredWidth(), bottom);
-                    Theme.chat_composeShadowDrawable.draw(canvas);
-                    canvas.drawRect(0, bottom, getMeasuredWidth(), getMeasuredHeight(), Theme.chat_composeBackgroundPaint);
+            if (chat != null) {
+                if (currentChannelParticipant == null) {
+                    TLRPC.TL_channels_getParticipant req = new TLRPC.TL_channels_getParticipant();
+                    req.channel = MessagesController.getInputChannel(chat);
+                    req.participant = getMessagesController().getInputPeer(userId);
+                    getConnectionsManager().sendRequest(req, (response, error) -> {
+                        if (response != null) {
+                            AndroidUtilities.runOnUIThread(() -> {
+                                currentChannelParticipant = ((TLRPC.TL_channels_channelParticipant) response).participant;
+                                if (currentChannelParticipant instanceof TLRPC.TL_channelParticipantCreator
+                                        || currentChannelParticipant instanceof TLRPC.TL_channelParticipantSelf
+                                        || (currentChannelParticipant instanceof TLRPC.TL_channelParticipantAdmin && !currentChannelParticipant.can_edit)) {
+                                    banFromGroup = 0;
+                                    if (banFromGroupBar != null) {
+                                        banFromGroupBar.setVisibility(View.GONE);
+                                    }
+                                    if (listView != null && sharedMediaRow == -1) {
+                                        listView.setPadding(0, listView.getPaddingTop(), 0, 0);
+                                        listView.setBottomGlowOffset(0);
+                                    }
+                                    applyPagesInsets();
+                                    if (fragmentView != null) {
+                                        fragmentView.requestLayout();
+                                    }
+                                }
+                            });
+                        }
+                    });
                 }
-            };
-            banFromGroupBar = frameLayout1;
-            frameLayout1.setWillNotDraw(false);
-            frameLayout1.setPadding(0, 0, 0, AndroidUtilities.navigationBarHeight);
-
-            frameLayout.addView(frameLayout1, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 51 + AndroidUtilities.navigationBarHeight / AndroidUtilities.density, Gravity.LEFT | Gravity.BOTTOM));
-            frameLayout1.setOnClickListener(v -> {
-                ChatRightsEditActivity fragment = new ChatRightsEditActivity(userId, banFromGroup, null, chat.default_banned_rights, currentChannelParticipant != null ? currentChannelParticipant.banned_rights : null, "", ChatRightsEditActivity.TYPE_BANNED, true, false, null);
-                fragment.setDelegate(new ChatRightsEditActivity.ChatRightsEditActivityDelegate() {
+                FrameLayout frameLayout1 = new FrameLayout(context) {
                     @Override
-                    public void didSetRights(int rights, TLRPC.TL_chatAdminRights rightsAdmin, TLRPC.TL_chatBannedRights rightsBanned, String rank) {
-                        removeSelfFromStack();
-                        TLRPC.User user = getMessagesController().getUser(userId);
-                        if (user != null && chat != null && userId != 0 && fragment != null && fragment.banning && fragment.getParentLayout() != null) {
-                            for (BaseFragment fragment : fragment.getParentLayout().getFragmentStack()) {
-                                if (fragment instanceof ChannelAdminLogActivity) {
-                                    ((ChannelAdminLogActivity) fragment).reloadLastMessages();
+                    protected void onDraw(Canvas canvas) {
+                        int bottom = Theme.chat_composeShadowDrawable.getIntrinsicHeight();
+                        Theme.chat_composeShadowDrawable.setBounds(0, 0, getMeasuredWidth(), bottom);
+                        Theme.chat_composeShadowDrawable.draw(canvas);
+                        canvas.drawRect(0, bottom, getMeasuredWidth(), getMeasuredHeight(), Theme.chat_composeBackgroundPaint);
+                    }
+                };
+                banFromGroupBar = frameLayout1;
+                frameLayout1.setWillNotDraw(false);
+                frameLayout1.setPadding(0, 0, 0, AndroidUtilities.navigationBarHeight);
+
+                frameLayout.addView(frameLayout1, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 51 + AndroidUtilities.navigationBarHeight / AndroidUtilities.density, Gravity.LEFT | Gravity.BOTTOM));
+                frameLayout1.setOnClickListener(v -> {
+                    ChatRightsEditActivity fragment = new ChatRightsEditActivity(userId, banFromGroup, null, chat.default_banned_rights, currentChannelParticipant != null ? currentChannelParticipant.banned_rights : null, "", ChatRightsEditActivity.TYPE_BANNED, true, false, null);
+                    fragment.setDelegate(new ChatRightsEditActivity.ChatRightsEditActivityDelegate() {
+                        @Override
+                        public void didSetRights(int rights, TLRPC.TL_chatAdminRights rightsAdmin, TLRPC.TL_chatBannedRights rightsBanned, String rank) {
+                            removeSelfFromStack();
+                            TLRPC.User user = getMessagesController().getUser(userId);
+                            if (user != null && chat != null && userId != 0 && fragment != null && fragment.banning && fragment.getParentLayout() != null) {
+                                for (BaseFragment stackFragment : fragment.getParentLayout().getFragmentStack()) {
+                                    if (stackFragment instanceof ChannelAdminLogActivity) {
+                                        ((ChannelAdminLogActivity) stackFragment).reloadLastMessages();
+                                        AndroidUtilities.runOnUIThread(() -> {
+                                            BulletinFactory.createRemoveFromChatBulletin(stackFragment, user, chat.title).show();
+                                        });
+                                        return;
+                                    }
+                                }
+                                BaseFragment lastFragment = fragment.getParentLayout().getLastFragment();
+                                if (lastFragment != null && lastFragment != fragment) {
                                     AndroidUtilities.runOnUIThread(() -> {
-                                        BulletinFactory.createRemoveFromChatBulletin(fragment, user, chat.title).show();
+                                        BulletinFactory.createRemoveFromChatBulletin(lastFragment, user, chat.title).show();
                                     });
-                                    return;
                                 }
                             }
                         }
-                    }
 
-                    @Override
-                    public void didChangeOwner(TLRPC.User user) {
-                        undoView.showWithAction(-chatId, currentChat.megagroup ? UndoView.ACTION_OWNER_TRANSFERED_GROUP : UndoView.ACTION_OWNER_TRANSFERED_CHANNEL, user);
-                    }
+                        @Override
+                        public void didChangeOwner(TLRPC.User user) {
+                            if (currentChat != null) {
+                                undoView.showWithAction(-chatId, currentChat.megagroup ? UndoView.ACTION_OWNER_TRANSFERED_GROUP : UndoView.ACTION_OWNER_TRANSFERED_CHANNEL, user);
+                            }
+                        }
+                    });
+                    presentFragment(fragment);
                 });
-                presentFragment(fragment);
-            });
 
-            TextView textView = new TextView(context);
-            ThemeBind.textColor(textView, Theme.key_text_RedRegular, resourcesProvider);
-            textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
-            textView.setGravity(Gravity.CENTER);
-            textView.setTypeface(AndroidUtilities.bold());
-            textView.setText(LocaleController.getString(R.string.BanFromTheGroupNoCaps));
-            frameLayout1.addView(textView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER, 0, 1, 0, 0));
+                TextView textView = new TextView(context);
+                ThemeBind.textColor(textView, Theme.key_text_RedRegular, resourcesProvider);
+                textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
+                textView.setGravity(Gravity.CENTER);
+                textView.setTypeface(AndroidUtilities.bold());
+                textView.setText(LocaleController.getString(R.string.BanFromTheGroupNoCaps));
+                frameLayout1.addView(textView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER, 0, 1, 0, 0));
 
-            if (sharedMediaRow == -1) {
-                listView.setPadding(0, getHeaderExtraHeight(), 0, AndroidUtilities.dp(48) + AndroidUtilities.navigationBarHeight);
-                listView.setBottomGlowOffset(AndroidUtilities.dp(48) + AndroidUtilities.navigationBarHeight);
+                if (sharedMediaRow == -1) {
+                    listView.setPadding(0, getHeaderExtraHeight(), 0, AndroidUtilities.dp(48) + AndroidUtilities.navigationBarHeight);
+                    listView.setBottomGlowOffset(AndroidUtilities.dp(48) + AndroidUtilities.navigationBarHeight);
+                } else {
+                    listView.setPadding(0, getHeaderExtraHeight(), 0, 0);
+                    listView.setBottomGlowOffset(0);
+                }
             } else {
+                banFromGroup = 0;
                 listView.setPadding(0, getHeaderExtraHeight(), 0, 0);
-                listView.setBottomGlowOffset(0);
             }
         } else {
             listView.setPadding(0, getHeaderExtraHeight(), 0, 0);
@@ -7821,6 +7852,24 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             } else {
                 args.putBoolean("preload_messages", true);
                 args.putLong("user_id", participant.user_id);
+                if (participant.user_id != getUserConfig().getClientUserId()
+                        && currentChat != null && currentChat.megagroup && !currentChat.gigagroup
+                        && ChatObject.canBlockUsers(currentChat)) {
+                    boolean canBanMember = true;
+                    if (participant instanceof TLRPC.TL_chatChannelParticipant) {
+                        TLRPC.ChannelParticipant cp = ((TLRPC.TL_chatChannelParticipant) participant).channelParticipant;
+                        if (cp instanceof TLRPC.TL_channelParticipantCreator
+                                || cp instanceof TLRPC.TL_channelParticipantSelf
+                                || (cp instanceof TLRPC.TL_channelParticipantAdmin && !cp.can_edit)) {
+                            canBanMember = false;
+                        }
+                    } else if (participant instanceof TLRPC.TL_chatParticipantCreator) {
+                        canBanMember = false;
+                    }
+                    if (canBanMember) {
+                        args.putLong("ban_chat_id", currentChat.id);
+                    }
+                }
             }
             presentFragment(new ProfileActivity(args));
         }

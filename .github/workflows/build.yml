@@ -108,6 +108,17 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: ./gradlew assembleFullArm64Debug
 
+      - name: Rename APK with version number
+        run: |
+          VERSION_NAME="$(grep '^APP_VERSION_NAME=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')"
+          APK_DIR="TMessagesProj/build/outputs/apk/fullArm64/debug"
+          SRC_APK="$(ls "$APK_DIR"/*.apk | head -n 1)"
+          DEST_APK="$APK_DIR/exteraGram-${VERSION_NAME}-full-arm64-v8a.apk"
+          if [ "$SRC_APK" != "$DEST_APK" ]; then
+            mv "$SRC_APK" "$DEST_APK"
+          fi
+          ls -lh "$DEST_APK"
+
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
