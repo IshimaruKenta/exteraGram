@@ -572,6 +572,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private boolean usersEndReached;
 
     private long banFromGroup;
+    private FrameLayout banFromGroupBar;
     private float backwardTransitionFromExtraHeight;
     private boolean openAnimationInProgress;
     private boolean transitionAnimationInProress;
@@ -3446,9 +3447,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         paddingTop = listView.getMeasuredWidth() + getActionsExtraHeight();
                         paddingBottom = Math.max(0, getMeasuredHeight() - (listContentHeight + getHeaderExtraHeight() + actionBarHeight));
                     }
-                    if (banFromGroup != 0) {
-                        paddingBottom += dp(48) + AndroidUtilities.navigationBarHeight;
-                        listView.setBottomGlowOffset(dp(48) + AndroidUtilities.navigationBarHeight);
+                    if (banFromGroup != 0 && sharedMediaRow == -1) {
+                        final int navHeight = navigationBarHeight > 0 ? navigationBarHeight : AndroidUtilities.navigationBarHeight;
+                        paddingBottom += dp(48) + navHeight;
+                        listView.setBottomGlowOffset(dp(48) + navHeight);
                     } else {
                         listView.setBottomGlowOffset(0);
                     }
@@ -3473,9 +3475,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         paddingTop = listView.getMeasuredWidth() + getActionsExtraHeight();
                         paddingBottom = Math.max(0, getMeasuredHeight() - (listContentHeight + getHeaderExtraHeight() + actionBarHeight));
                     }
-                    if (banFromGroup != 0) {
-                        paddingBottom += AndroidUtilities.dp(48) + AndroidUtilities.navigationBarHeight;
-                        listView.setBottomGlowOffset(AndroidUtilities.dp(48) + AndroidUtilities.navigationBarHeight);
+                    if (banFromGroup != 0 && sharedMediaRow == -1) {
+                        final int navHeight = navigationBarHeight > 0 ? navigationBarHeight : AndroidUtilities.navigationBarHeight;
+                        paddingBottom += AndroidUtilities.dp(48) + navHeight;
+                        listView.setBottomGlowOffset(AndroidUtilities.dp(48) + navHeight);
                     } else {
                         listView.setBottomGlowOffset(0);
                     }
@@ -5448,6 +5451,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             searchAdapter.loadFaqWebPage();
         }
 
+        banFromGroupBar = null;
         if (banFromGroup != 0) {
             TLRPC.Chat chat = getMessagesController().getChat(banFromGroup);
             if (currentChannelParticipant == null) {
@@ -5469,6 +5473,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     canvas.drawRect(0, bottom, getMeasuredWidth(), getMeasuredHeight(), Theme.chat_composeBackgroundPaint);
                 }
             };
+            banFromGroupBar = frameLayout1;
             frameLayout1.setWillNotDraw(false);
             frameLayout1.setPadding(0, 0, 0, AndroidUtilities.navigationBarHeight);
 
@@ -5509,8 +5514,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             textView.setText(LocaleController.getString(R.string.BanFromTheGroupNoCaps));
             frameLayout1.addView(textView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER, 0, 1, 0, 0));
 
-            listView.setPadding(0, getHeaderExtraHeight(), 0, AndroidUtilities.dp(48));
-            listView.setBottomGlowOffset(AndroidUtilities.dp(48));
+            if (sharedMediaRow == -1) {
+                listView.setPadding(0, getHeaderExtraHeight(), 0, AndroidUtilities.dp(48) + AndroidUtilities.navigationBarHeight);
+                listView.setBottomGlowOffset(AndroidUtilities.dp(48) + AndroidUtilities.navigationBarHeight);
+            } else {
+                listView.setPadding(0, getHeaderExtraHeight(), 0, 0);
+                listView.setBottomGlowOffset(0);
+            }
         } else {
             listView.setPadding(0, getHeaderExtraHeight(), 0, 0);
         }
@@ -8634,10 +8644,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         // the list starts under the header: the tabs go up into the glass header's extra height, 7dp under its buttons
         final int tabsTop = SharedMediaLayout.getPagesTabsTop(headerHeight) - headerHeight;
         pagesOverscanTop = headerHeight + tabsTop + BaseFragmentSimpleGlass.getOverscan(statusBar);
+        final int banBarInset = banFromGroup != 0 ? dp(51) + dp(12) : 0;
+        final int effectiveNavHeight = banFromGroup != 0 ? Math.max(navigationBarHeight, AndroidUtilities.navigationBarHeight) : navigationBarHeight;
         sharedMediaLayout.setPagesInsets(tabsTop,
             pagesOverscanTop,
-            BaseFragmentSimpleGlass.getOverscan(navigationBarHeight),
-            navigationBarHeight + additionNavigationBarHeight + MainTabsUiHelper.getFloatingTabsPadding(hasMainTabs));
+            BaseFragmentSimpleGlass.getOverscan(effectiveNavHeight + banBarInset),
+            effectiveNavHeight + banBarInset + additionNavigationBarHeight + MainTabsUiHelper.getFloatingTabsPadding(hasMainTabs));
         // the blur fades out towards its bottom: the subtitle at the bottom of the header row is above the fade, and
         // over the media the tabs and the player are on the blur; both blurs are the same, they take each other's place
         headerBlurBaseHeight = headerHeight + dp(44);
@@ -11946,6 +11958,16 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         }
         if (sharedMediaRow == -1) {
             bottomPaddingRow = rowCount++;
+        }
+        if (banFromGroup != 0 && listView != null) {
+            if (sharedMediaRow != -1 && listView.getPaddingBottom() != 0) {
+                listView.setPadding(0, listView.getPaddingTop(), 0, 0);
+                listView.setBottomGlowOffset(0);
+            } else if (sharedMediaRow == -1 && listView.getPaddingBottom() == 0) {
+                final int navHeight = navigationBarHeight > 0 ? navigationBarHeight : AndroidUtilities.navigationBarHeight;
+                listView.setPadding(0, listView.getPaddingTop(), 0, AndroidUtilities.dp(48) + navHeight);
+                listView.setBottomGlowOffset(AndroidUtilities.dp(48) + navHeight);
+            }
         }
         final int actionBarHeight = actionBar != null ? ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0) : 0;
         if (listView == null || prevRowsCount > rowCount || listContentHeight != 0 && listContentHeight + actionBarHeight + getHeaderExtraHeight() < listView.getMeasuredHeight()) {
@@ -18090,6 +18112,16 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (lp != null && lp.bottomMargin != bottomMargin) {
                 lp.bottomMargin = bottomMargin;
                 bottomButtonsContainer.setLayoutParams(lp);
+            }
+        }
+
+        if (banFromGroupBar != null) {
+            banFromGroupBar.setPadding(0, 0, 0, navigationBarHeight);
+            lp = (ViewGroup.MarginLayoutParams) banFromGroupBar.getLayoutParams();
+            final int height = dp(51) + navigationBarHeight;
+            if (lp != null && lp.height != height) {
+                lp.height = height;
+                banFromGroupBar.setLayoutParams(lp);
             }
         }
 

@@ -56,6 +56,9 @@ jobs:
         env:
           APP_ID: ${{ secrets.APP_ID }}
           APP_HASH: ${{ secrets.APP_HASH }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           CLEAN_ID="$(printf '%s' "$APP_ID" | tr -d '[:space:]"')"
           CLEAN_HASH="$(printf '%s' "$APP_HASH" | tr -d '[:space:]"')"
@@ -67,29 +70,29 @@ jobs:
             echo "::error::APP_HASH secret is missing. Add it under Settings -> Secrets and variables -> Actions."
             exit 1
           fi
+          if [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Signing secrets (KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) are missing. Add them under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
           cat <<EOF > API_KEYS
           APP_ID=${CLEAN_ID}
           APP_HASH="${CLEAN_HASH}"
           MAPS_V2_API=placeholder
-          SIGNING_KEY_STORE_PASSWORD=android
-          SIGNING_KEY_ALIAS=androiddebugkey
-          SIGNING_KEY_PASSWORD=android
+          SIGNING_KEY_STORE_PASSWORD=${KEYSTORE_PASSWORD}
+          SIGNING_KEY_ALIAS=${KEY_ALIAS}
+          SIGNING_KEY_PASSWORD=${KEY_PASSWORD}
           EOF
 
-      - name: Generate throwaway debug keystore
+      - name: Decode persistent signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::KEYSTORE_BASE64 secret is missing. Add it under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
           mkdir -p TMessagesProj/config
-          keytool -genkeypair \
-            -v \
-            -keystore TMessagesProj/config/exteraGram.jks \
-            -storetype JKS \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > TMessagesProj/config/exteraGram.jks
 
       - name: Generate debug google-services.json for .custom package
         run: |

@@ -3060,31 +3060,6 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                         args.putLong("user_id", user_id);
                         profileActivity.presentFragment(new ProfileActivity(args));
                     }
-                } else if (mediaPage.selectedType == TAB_COMMON_GROUPS && view instanceof ManageChatTextCell) {
-                    Bundle args = new Bundle();
-                    args.putLongArray("result", new long[]{commonGroupsAdapter.getUserId()});
-                    GroupCreateFinalActivity fragment = new GroupCreateFinalActivity(args);
-                    fragment.setDelegate(new GroupCreateFinalActivity.GroupCreateFinalActivityDelegate() {
-                        @Override
-                        public void didStartChatCreation() {
-
-                        }
-
-                        @Override
-                        public void didFinishChatCreation(GroupCreateFinalActivity fragment, long chatId) {
-                            Bundle args2 = new Bundle();
-                            args2.putLong("chat_id", chatId);
-                            args2.putBoolean("just_created_chat", true);
-                            fragment.presentFragment(new ChatActivity(args2), true);
-                            commonGroupsAdapter.reload();
-                        }
-
-                        @Override
-                        public void didFailChatCreation() {
-
-                        }
-                    });
-                    profileActivity.presentFragment(fragment);
                 } else if (mediaPage.selectedType == TAB_COMMON_GROUPS && view instanceof ProfileSearchCell) {
                     TLRPC.Chat chat = ((ProfileSearchCell) view).getChat();
                     Bundle args = new Bundle();
@@ -10430,18 +10405,9 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
             return dialog_id;
         }
 
-        private boolean hasCreateRow() {
-            if (chats.isEmpty()) {
-                return false;
-            }
-            TLRPC.User user = profileActivity.getMessagesController().getUser(getUserId());
-            return user != null && !user.bot && !user.self && !UserObject.isDeleted(user);
-        }
-
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
-            int viewType = holder.getItemViewType();
-            return viewType == VIEW_TYPE_GROUP || viewType == VIEW_TYPE_GROUP_CREATE;
+            return holder.getItemViewType() == VIEW_TYPE_GROUP;
         }
 
         @Override
@@ -10450,13 +10416,8 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                 return 1;
             }
             int count = chats.size();
-            if (!chats.isEmpty()) {
-                if (hasCreateRow()) {
-                    count++;
-                }
-                if (!endReached) {
-                    count++;
-                }
+            if (!chats.isEmpty() && !endReached) {
+                count++;
             }
             return count;
         }
@@ -10467,12 +10428,6 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
             switch (viewType) {
                 case VIEW_TYPE_GROUP:
                     view = new ProfileSearchCell(mContext, resourcesProvider).useCustomPaints();
-                    break;
-                case VIEW_TYPE_GROUP_CREATE:
-                    ManageChatTextCell createCell = new ManageChatTextCell(mContext, resourcesProvider);
-                    createCell.setColors(Theme.key_windowBackgroundWhiteBlueIcon, Theme.key_windowBackgroundWhiteBlueButton);
-                    createCell.setTextLeft(AndroidUtilities.leftBaseline);
-                    view = createCell;
                     break;
                 case VIEW_TYPE_GROUP_EMPTY:
                     View emptyStubView = createEmptyStubView(mContext, 6, dialog_id, resourcesProvider);
@@ -10496,17 +10451,9 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
             if (holder.getItemViewType() == VIEW_TYPE_GROUP) {
                 if (!(holder.itemView instanceof ProfileSearchCell)) return;
                 ProfileSearchCell cell = (ProfileSearchCell) holder.itemView;
-                if (hasCreateRow()) {
-                    position--;
-                }
                 TLRPC.Chat chat = chats.get(position);
                 cell.setData(chat, null, null, null, false, false);
                 cell.useSeparator = position != chats.size() - 1 || !endReached;
-            } else if (holder.getItemViewType() == VIEW_TYPE_GROUP_CREATE) {
-                if (!(holder.itemView instanceof ManageChatTextCell)) return;
-                ManageChatTextCell cell = (ManageChatTextCell) holder.itemView;
-                TLRPC.User user = profileActivity.getMessagesController().getUser(getUserId());
-                cell.setText(LocaleController.formatString(R.string.CreateGroupWith, UserObject.getFirstName(user)), null, R.drawable.msg_groups_create, true);
             }
         }
 
@@ -10514,12 +10461,6 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
         public int getItemViewType(int i) {
             if (chats.isEmpty() && !loading) {
                 return VIEW_TYPE_GROUP_EMPTY;
-            }
-            if (hasCreateRow()) {
-                if (i == 0) {
-                    return VIEW_TYPE_GROUP_CREATE;
-                }
-                i--;
             }
             if (i < chats.size()) {
                 return VIEW_TYPE_GROUP;
