@@ -252,7 +252,16 @@ public class ProfileActionsView extends View {
         this.onActionClickListener = onActionClickListener;
     }
 
+    private boolean keepColorsOnPhoto;
+
+    public void setKeepColorsOnPhoto(boolean keep) {
+        keepColorsOnPhoto = keep;
+    }
+
     public void setParentExpanded(float expanded) {
+        if (keepColorsOnPhoto) {
+            expanded = 0f;
+        }
         if (parentExpanded != expanded) {
             parentExpanded = expanded;
             checkPaints();
@@ -484,9 +493,13 @@ public class ProfileActionsView extends View {
         final boolean themeColors = !hasColorById && Theme.isCurrentThemeMonet(resourcesProvider);
         final float useFilledWhiteIcon = getFilledIconProgress(themeColors || isButtonColorLight());
         final boolean dark = Theme.isCurrentThemeDark();
-        final int contentColor = ColorUtils.blendARGB(themeColors ? MonetUtils.getOnSecondaryContainerColor(dark) : Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, resourcesProvider), Color.WHITE, useFilledWhiteIcon);
-        final int labelColor = hasColorById ? Color.WHITE : ColorUtils.blendARGB(Theme.getColor(Theme.key_profile_title, resourcesProvider), Color.WHITE, parentExpanded);
-        final int containerColor = themeColors ? ColorUtils.blendARGB(MonetUtils.getSecondaryContainerColor(dark), paint.getColor(), useFilledWhiteIcon) : paint.getColor();
+        final boolean colorfulMonet = themeColors && MonetUtils.isColorfulMode();
+        final int monetContainerColor = colorfulMonet ? MonetUtils.getPrimaryContainerColor(dark) : MonetUtils.getSecondaryContainerColor(dark);
+        final int monetOnContainerColor = colorfulMonet ? MonetUtils.getOnPrimaryContainerColor(dark) : MonetUtils.getOnSecondaryContainerColor(dark);
+        final int filledColor = ColorUtils.blendARGB(textColor, Color.WHITE, parentExpanded);
+        final int contentColor = ColorUtils.blendARGB(themeColors ? monetOnContainerColor : Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, resourcesProvider), filledColor, useFilledWhiteIcon);
+        final int labelColor = hasColorById ? filledColor : ColorUtils.blendARGB(Theme.getColor(Theme.key_profile_title, resourcesProvider), Color.WHITE, parentExpanded);
+        final int containerColor = themeColors ? ColorUtils.blendARGB(monetContainerColor, paint.getColor(), useFilledWhiteIcon) : paint.getColor();
         final boolean drawGradient = !themeColors && radialGradient != null;
 
         final int stateLayerColor = ProfileUiHelper.getStateLayerColor(contentColor);
@@ -521,7 +534,6 @@ public class ProfileActionsView extends View {
                     shaderPaint.setAlpha(wasAlpha);
                 }
             } else if (themeColors && useFilledWhiteIcon < 1f) {
-                final int monetContainerColor = MonetUtils.getSecondaryContainerColor(dark);
                 containerPaint.setColor(monetContainerColor);
                 containerPaint.setAlpha((int) (Color.alpha(monetContainerColor) * alpha * (1f - useFilledWhiteIcon)));
                 canvas.drawRoundRect(action.container, r, r, containerPaint);
@@ -642,7 +654,8 @@ public class ProfileActionsView extends View {
         final float useFilledWhiteIcon = getFilledIconProgress(isButtonColorLight());
 
         int accentColor = Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, resourcesProvider);
-        final int textColor = ColorUtils.blendARGB(accentColor, Color.WHITE, useFilledWhiteIcon);
+        final int filledColor = ColorUtils.blendARGB(this.textColor, Color.WHITE, parentExpanded);
+        final int textColor = ColorUtils.blendARGB(accentColor, filledColor, useFilledWhiteIcon);
         updateColorFilter(textColor);
 
         canvas.save();
@@ -664,7 +677,7 @@ public class ProfileActionsView extends View {
         drawActionIcons(canvas, action, alpha, useFilledWhiteIcon);
 
         canvas.restore();
-        drawLoading(canvas, action, alpha, Color.WHITE);
+        drawLoading(canvas, action, alpha, filledColor);
     }
 
     private float getFilledIconProgress(boolean isButtonColorLight) {

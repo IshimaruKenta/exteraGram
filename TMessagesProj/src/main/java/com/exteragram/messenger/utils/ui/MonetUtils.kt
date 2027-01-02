@@ -308,7 +308,7 @@ object MonetUtils {
                 fellBack = true
             }
         }
-        val chromaCap = if (fellBack && color.fallbackMaxChroma >= 0f) color.fallbackMaxChroma else color.maxChroma
+        val chromaCap = if (fellBack && color.fallbackMaxChroma >= 0f && !isColorfulMode()) color.fallbackMaxChroma else color.maxChroma
         if (chromaCap >= 0f) {
             if (hct == null) {
                 hct = FloatArray(3)
@@ -354,17 +354,30 @@ object MonetUtils {
         if (!isSupported()) {
             return color
         }
+        val tintAccent by lazy { ColorTones.boostChroma(getHarmonizeContextColor(), 1.45, 36.0, 96.0) }
         return when {
             colorKey.startsWith("a1_") || colorKey == "primary" || colorKey == "primaryContainer" || colorKey == "inversePrimary" || colorKey == "primaryFixed" || colorKey == "primaryFixedDim" ->
-                ColorTones.boostChroma(color, 1.38, 28.0, 96.0)
+                ColorTones.boostChroma(color, 1.42, 32.0, 96.0)
+            colorKey == "onPrimary" || colorKey == "onPrimaryContainer" || colorKey == "onPrimaryFixed" || colorKey == "onPrimaryFixedVariant" ->
+                ColorTones.boostChroma(color, 1.25, 20.0, 84.0)
             colorKey.startsWith("a2_") || colorKey == "secondary" || colorKey == "secondaryContainer" || colorKey == "secondaryFixed" || colorKey == "secondaryFixedDim" ->
-                ColorTones.boostChroma(color, 1.45, 22.0, 82.0)
+                ColorTones.boostChroma(color, 1.48, 28.0, 88.0)
+            colorKey == "onSecondary" || colorKey == "onSecondaryContainer" || colorKey == "onSecondaryFixed" || colorKey == "onSecondaryFixedVariant" ->
+                ColorTones.boostChroma(color, 1.25, 18.0, 80.0)
             colorKey.startsWith("a3_") || colorKey == "tertiary" || colorKey == "tertiaryContainer" || colorKey == "tertiaryFixed" || colorKey == "tertiaryFixedDim" ->
-                ColorTones.boostChroma(color, 1.40, 24.0, 88.0)
-            colorKey.startsWith("n1_") || colorKey == "background" || colorKey == "surface" || colorKey == "surfaceDim" || colorKey == "surfaceBright" || colorKey == "surfaceContainerLowest" || colorKey == "surfaceContainerLow" ->
-                ColorTones.tintSurface(color, getHarmonizeContextColor(), 0.14f)
-            colorKey.startsWith("n2_") || colorKey == "surfaceVariant" || colorKey == "surfaceContainer" || colorKey == "surfaceContainerHigh" || colorKey == "surfaceContainerHighest" ->
-                ColorTones.tintSurface(color, getHarmonizeContextColor(), 0.22f)
+                ColorTones.boostChroma(color, 1.42, 26.0, 90.0)
+            colorKey == "onTertiary" || colorKey == "onTertiaryContainer" || colorKey == "onTertiaryFixed" || colorKey == "onTertiaryFixedVariant" ->
+                ColorTones.boostChroma(color, 1.25, 18.0, 82.0)
+            colorKey == "surfaceContainerLowest" ->
+                ColorTones.tintSurface(color, tintAccent, 0.10f)
+            colorKey.startsWith("n1_") || colorKey == "background" || colorKey == "surface" || colorKey == "surfaceDim" || colorKey == "surfaceContainerLow" ->
+                ColorTones.tintSurface(color, tintAccent, 0.18f)
+            colorKey == "surfaceContainer" ->
+                ColorTones.tintSurface(color, tintAccent, 0.22f)
+            colorKey.startsWith("n2_") || colorKey == "surfaceVariant" || colorKey == "surfaceBright" || colorKey == "surfaceContainerHigh" ->
+                ColorTones.tintSurface(color, tintAccent, 0.26f)
+            colorKey == "surfaceContainerHighest" ->
+                ColorTones.tintSurface(color, tintAccent, 0.30f)
             else -> color
         }
     }

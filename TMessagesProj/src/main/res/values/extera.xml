@@ -544,6 +544,7 @@
     <string name="NewAttachToolbarStyle">Attachment Menu</string>
     <string name="NewSettingsStyle">Settings Screen</string>
     <string name="ColorfulMonet">Colorful Mode</string>
+    <string name="ProfileColorDesign">Profile Colors</string>
     <string name="TabletMode">Tablet Mode</string>
     <string name="RemoveMessageTail">Remove Message Tail</string>
     <string name="GooeyAvatarAnimation">\"Gooey\" Avatar Animation</string>

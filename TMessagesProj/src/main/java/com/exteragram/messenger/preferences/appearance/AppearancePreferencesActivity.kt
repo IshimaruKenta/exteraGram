@@ -96,7 +96,8 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         NEW_PLAYER_STYLE,
         NEW_ATTACH_TOOLBAR_STYLE,
         NEW_SETTINGS_STYLE,
-        COLORFUL_MONET;
+        COLORFUL_MONET,
+        PROFILE_COLOR_DESIGN;
 
         val id: Int = ordinal + 1
     }
@@ -135,6 +136,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 add(AppearanceItem.COLORFUL_MONET, R.string.ColorfulMonet, ::colorfulMonet, linkAlias = "colorfulMonet")
             }
+            add(AppearanceItem.PROFILE_COLOR_DESIGN, R.string.ProfileColorDesign, ::profileColorDesign, linkAlias = "profileColorDesign")
         }
 
     override fun initializeOptionStrings() {
@@ -328,6 +330,11 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
                 if (Theme.isCurrentThemeMonet() || Theme.isCurrentAccentMonet()) {
                     Theme.applyTheme(Theme.getActiveTheme(), Theme.isCurrentThemeNight())
                 }
+                parentLayout.rebuildFragments(0)
+            }
+            AppearanceItem.PROFILE_COLOR_DESIGN -> {
+                md3Styles.onClick(item)
+                parentLayout.rebuildFragments(0)
             }
             AppearanceItem.GOOEY_AVATAR_ANIMATION -> toggleBooleanSettingAndRefresh(item) { gooeyAvatarAnimation = it }
             AppearanceItem.CUSTOM_THEMES -> {
