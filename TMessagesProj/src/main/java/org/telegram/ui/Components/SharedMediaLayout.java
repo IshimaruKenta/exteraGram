@@ -2617,6 +2617,14 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                 }
 
                 @Override
+                public void onLayoutChildren(RecyclerView.Recycler recycler, RecyclerView.State state) {
+                    if (pagesFullscreen) {
+                        ProfileUiHelper.anchorTopChild(this, state);
+                    }
+                    super.onLayoutChildren(recycler, state);
+                }
+
+                @Override
                 protected void calculateExtraLayoutSpace(RecyclerView.State state, int[] extraLayoutSpace) {
                     super.calculateExtraLayoutSpace(state, extraLayoutSpace);
                     if (mediaPage.selectedType == TAB_PHOTOVIDEO || isAnyStoryPageType(mediaPage.selectedType)) {
@@ -11925,8 +11933,12 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                 page.listView.hintPaddingBottom = getPagePaddingBottom(isStoriesView())
             );
             final int scroll = paddingTopOld - page.listView.getPaddingTop();
-            if (scroll != 0) {
-                AndroidUtilities.doOnLayout(page.listView, () -> page.listView.scrollBy(0, scroll));
+            if (scroll != 0 && (page.layoutManager == null || !page.layoutManager.hasPendingScrollPosition())) {
+                AndroidUtilities.doOnLayout(page.listView, () -> {
+                    if (page.layoutManager == null || !page.layoutManager.hasPendingScrollPosition()) {
+                        page.listView.scrollBy(0, scroll);
+                    }
+                });
             }
             page.emptyView.setPadding(0, tabsTop, 0, paddingBottom);
             if (savedMessagesContainer != null && savedMessagesContainer.getParent() == page) {

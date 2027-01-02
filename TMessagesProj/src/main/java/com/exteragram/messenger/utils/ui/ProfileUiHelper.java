@@ -159,6 +159,11 @@ public final class ProfileUiHelper {
         if (state.isPreLayout() || layoutManager.hasPendingScrollPosition()) {
             return;
         }
+        final androidx.recyclerview.widget.GridLayoutManager gridLayoutManager =
+                layoutManager instanceof androidx.recyclerview.widget.GridLayoutManager grid ? grid : null;
+        final androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup spanSizeLookup =
+                gridLayoutManager != null ? gridLayoutManager.getSpanSizeLookup() : null;
+        final int spanCount = gridLayoutManager != null ? gridLayoutManager.getSpanCount() : 1;
         int anchorPosition = RecyclerView.NO_POSITION;
         int anchorTop = Integer.MAX_VALUE;
         for (int i = 0; i < layoutManager.getChildCount(); i++) {
@@ -170,6 +175,15 @@ public final class ProfileUiHelper {
             final int position = params.getViewLayoutPosition();
             if (params.isItemRemoved() || position < 0 || position >= state.getItemCount()) {
                 continue;
+            }
+            if (spanSizeLookup != null && spanCount > 1) {
+                try {
+                    if (spanSizeLookup.getSpanIndex(position, spanCount) != 0) {
+                        continue;
+                    }
+                } catch (Exception ignore) {
+                    continue;
+                }
             }
             final int top = layoutManager.getDecoratedTop(child) - params.topMargin;
             if (top < anchorTop) {

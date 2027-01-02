@@ -1,5 +1,9 @@
 # Changelog
 
+## 13.2.6 (7307)
+
+- Hardened group/channel `ProfileActivity` and `SharedMediaLayout` scroll preservation so returning from a nested fragment (such as a member's profile) keeps the exact `RecyclerListView` scroll position and collapsed header offset across transitions, re-measures, and background list updates.
+
 ## 13.2.5 (7306)
 
 - Restored the sticky "Ban from the group" bar when opening a member's profile from a group (Members tab, member search, Manage Group members list, or group chat) where you have admin ban permissions.
