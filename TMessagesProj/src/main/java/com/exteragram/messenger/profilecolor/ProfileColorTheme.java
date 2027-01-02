@@ -53,6 +53,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.tlgen.*;
+import org.telegram.ui.ActionBar.ServiceBackground;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 
@@ -570,7 +571,7 @@ public final class ProfileColorTheme implements Theme.ResourcesProvider {
     }
 
     @Override
-    public Theme.ServiceBackground getServiceBackground() {
+    public ServiceBackground getServiceBackground() {
         return base != null ? base.getServiceBackground() : Theme.getServiceBackground();
     }
 
