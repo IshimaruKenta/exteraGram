@@ -348,6 +348,31 @@ object MonetUtils {
     @JvmStatic
     fun isColorfulMode(): Boolean = colorfulMonet
 
+    @ColorInt
+    private fun hctColor(hue: Float, chroma: Float, tone: Float, alpha: Int): Int {
+        return ColorUtils.setAlphaComponent(ColorUtils.M3HCTToColor(hue, chroma, tone.coerceIn(0f, 100f)), alpha)
+    }
+
+    @ColorInt
+    private fun refineHctChroma(@ColorInt color: Int, hueOverride: Float, minChroma: Float, maxChroma: Float, multiplier: Float): Int {
+        val alpha = Color.alpha(color)
+        if (alpha == 0) return color
+        val hct = FloatArray(3)
+        ColorUtils.colorToM3HCT(color, hct)
+        if (hct[2] <= 1f || hct[2] >= 99f) return color
+        val hue = if (hueOverride >= 0f) hueOverride else hct[0]
+        val targetChroma = (hct[1] * multiplier).coerceIn(minChroma, maxChroma)
+        return hctColor(hue, targetChroma, hct[2], alpha)
+    }
+
+    private fun getAccentHue(): Float {
+        val accent = getHarmonizeContextColor()
+        if (accent == 0) return -1f
+        val hct = FloatArray(3)
+        ColorUtils.colorToM3HCT(accent, hct)
+        return hct[0]
+    }
+
     @JvmStatic
     @JvmOverloads
     @ColorInt
@@ -355,32 +380,72 @@ object MonetUtils {
         if (!isSupported()) {
             return color
         }
-        val tintAccent by lazy { ColorTones.boostChroma(getHarmonizeContextColor(), 1.75, 56.0, 100.0) }
+        val alpha = Color.alpha(color)
+        if (alpha == 0) {
+            return color
+        }
+        val accentHue = getAccentHue()
+        if (accentHue < 0f) {
+            return color
+        }
+        if (dark) {
+            val scale = darkToneScale()
+            val surfaceScale = if (scale < 1f) 0.55f + 0.45f * scale else 1f
+            return when {
+                colorKey == "surfaceContainerLowest" ->
+                    hctColor(accentHue, 11f, 5.5f * surfaceScale, alpha)
+                colorKey == "background" || colorKey == "surface" || colorKey == "surfaceDim" ->
+                    hctColor(accentHue, 13f, 7.5f * surfaceScale, alpha)
+                colorKey == "surfaceContainer" ->
+                    hctColor(accentHue, 14f, 8.5f * surfaceScale, alpha)
+                colorKey == "surfaceContainerLow" ->
+                    hctColor(accentHue, 16f, 11.5f * surfaceScale, alpha)
+                colorKey == "surfaceContainerHigh" ->
+                    hctColor(accentHue, 18f, 13.5f * surfaceScale, alpha)
+                colorKey == "surfaceContainerHighest" || colorKey == "surfaceVariant" ->
+                    hctColor(accentHue, 19.5f, 15.5f * surfaceScale, alpha)
+                colorKey == "surfaceBright" ->
+                    hctColor(accentHue, 20f, 16.5f * surfaceScale, alpha)
+                colorKey == "secondaryContainer" ->
+                    hctColor(accentHue, 24f, 23.5f, alpha)
+                colorKey == "primaryContainer" ->
+                    hctColor(accentHue, 27f, 26.5f, alpha)
+                colorKey.startsWith("a1_") || colorKey == "primary" || colorKey == "inversePrimary" || colorKey == "primaryFixed" || colorKey == "primaryFixedDim" ->
+                    refineHctChroma(color, accentHue, 36f, 44f, 1.15f)
+                colorKey == "onPrimary" || colorKey == "onPrimaryContainer" || colorKey == "onPrimaryFixed" || colorKey == "onPrimaryFixedVariant" ->
+                    refineHctChroma(color, accentHue, 18f, 28f, 1.10f)
+                colorKey.startsWith("a2_") || colorKey == "secondary" || colorKey == "secondaryFixed" || colorKey == "secondaryFixedDim" ->
+                    refineHctChroma(color, accentHue, 28f, 38f, 1.25f)
+                colorKey == "onSecondary" || colorKey == "onSecondaryContainer" || colorKey == "onSecondaryFixed" || colorKey == "onSecondaryFixedVariant" ->
+                    refineHctChroma(color, accentHue, 16f, 26f, 1.10f)
+                colorKey.startsWith("a3_") || colorKey == "tertiary" || colorKey == "tertiaryContainer" || colorKey == "tertiaryFixed" || colorKey == "tertiaryFixedDim" ->
+                    refineHctChroma(color, -1f, 32f, 46f, 1.20f)
+                colorKey == "onTertiary" || colorKey == "onTertiaryContainer" || colorKey == "onTertiaryFixed" || colorKey == "onTertiaryFixedVariant" ->
+                    refineHctChroma(color, -1f, 16f, 26f, 1.10f)
+                colorKey.startsWith("n1_") -> {
+                    val hct = FloatArray(3)
+                    ColorUtils.colorToM3HCT(color, hct)
+                    if (hct[2] <= 30f) hctColor(accentHue, 14f, hct[2].coerceAtMost(15f) * surfaceScale, alpha) else color
+                }
+                colorKey.startsWith("n2_") -> {
+                    val hct = FloatArray(3)
+                    ColorUtils.colorToM3HCT(color, hct)
+                    if (hct[2] <= 30f) hctColor(accentHue, 18f, hct[2].coerceAtMost(16.5f) * surfaceScale, alpha) else color
+                }
+                else -> color
+            }
+        }
         return when {
-            colorKey.startsWith("a1_") || colorKey == "primary" || colorKey == "inversePrimary" || colorKey == "primaryFixed" || colorKey == "primaryFixedDim" ->
-                ColorTones.boostChroma(color, 1.65, 48.0, 96.0)
-            colorKey == "primaryContainer" ->
-                ColorTones.boostChroma(color, 1.70, 48.0, 96.0)
-            colorKey == "onPrimary" || colorKey == "onPrimaryContainer" || colorKey == "onPrimaryFixed" || colorKey == "onPrimaryFixedVariant" ->
-                ColorTones.boostChroma(color, 1.35, 24.0, 84.0)
+            colorKey.startsWith("a1_") || colorKey == "primary" || colorKey == "primaryContainer" || colorKey == "inversePrimary" || colorKey == "primaryFixed" || colorKey == "primaryFixedDim" ->
+                refineHctChroma(color, accentHue, 38f, 54f, 1.25f)
             colorKey.startsWith("a2_") || colorKey == "secondary" || colorKey == "secondaryContainer" || colorKey == "secondaryFixed" || colorKey == "secondaryFixedDim" ->
-                ColorTones.boostChroma(color, 1.85, 42.0, 88.0)
-            colorKey == "onSecondary" || colorKey == "onSecondaryContainer" || colorKey == "onSecondaryFixed" || colorKey == "onSecondaryFixedVariant" ->
-                ColorTones.boostChroma(color, 1.35, 22.0, 82.0)
+                refineHctChroma(color, accentHue, 30f, 46f, 1.30f)
             colorKey.startsWith("a3_") || colorKey == "tertiary" || colorKey == "tertiaryContainer" || colorKey == "tertiaryFixed" || colorKey == "tertiaryFixedDim" ->
-                ColorTones.boostChroma(color, 1.60, 38.0, 90.0)
-            colorKey == "onTertiary" || colorKey == "onTertiaryContainer" || colorKey == "onTertiaryFixed" || colorKey == "onTertiaryFixedVariant" ->
-                ColorTones.boostChroma(color, 1.35, 22.0, 82.0)
-            colorKey == "surfaceContainerLowest" ->
-                ColorTones.tintSurface(color, tintAccent, if (dark) 0.22f else 0.10f)
-            colorKey.startsWith("n1_") || colorKey == "background" || colorKey == "surface" || colorKey == "surfaceDim" || colorKey == "surfaceContainerLow" ->
-                ColorTones.tintSurface(color, tintAccent, if (dark) 0.32f else 0.18f)
-            colorKey == "surfaceContainer" ->
-                ColorTones.tintSurface(color, tintAccent, if (dark) 0.38f else 0.24f)
-            colorKey.startsWith("n2_") || colorKey == "surfaceVariant" || colorKey == "surfaceBright" || colorKey == "surfaceContainerHigh" ->
-                ColorTones.tintSurface(color, tintAccent, if (dark) 0.44f else 0.28f)
-            colorKey == "surfaceContainerHighest" ->
-                ColorTones.tintSurface(color, tintAccent, if (dark) 0.48f else 0.32f)
+                refineHctChroma(color, -1f, 32f, 48f, 1.25f)
+            colorKey.startsWith("n1_") || colorKey == "background" || colorKey == "surface" || colorKey == "surfaceDim" || colorKey == "surfaceBright" || colorKey == "surfaceContainerLowest" || colorKey == "surfaceContainerLow" ->
+                refineHctChroma(color, accentHue, 8f, 14f, 1.6f)
+            colorKey.startsWith("n2_") || colorKey == "surfaceVariant" || colorKey == "surfaceContainer" || colorKey == "surfaceContainerHigh" || colorKey == "surfaceContainerHighest" ->
+                refineHctChroma(color, accentHue, 12f, 18f, 1.8f)
             else -> color
         }
     }

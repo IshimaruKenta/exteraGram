@@ -1,5 +1,10 @@
 # Changelog
 
+## 13.5.2 (7496)
+
+- Switched Monet Colorful Mode refinement from CIE LAB to Material 3 HCT to eliminate purple/indigo hue shift and match a deep midnight-navy Material 3 Dark palette (`#0A1421`–`#0C1622` base, `#132234`–`#182A3E` cards, `#223A54`–`#284361` pills/containers, `#8CB8E8`–`#9CC5F0` accents).
+- Applied the same Colorful Mode Monet container/accent colors to non-premium profiles in `ProfileActivity` and `ProfileActionsView`.
+
 ## 13.5.1 (7495)
 
 - Restored vibrant Colorful Mode chroma boost and dark/light surface tinting for `surface`, `surfaceContainer*`, `primaryContainer`, `secondaryContainer`, floating toolbar, and active navigation bar pill tokens so Monet palettes look rich instead of muted slate.

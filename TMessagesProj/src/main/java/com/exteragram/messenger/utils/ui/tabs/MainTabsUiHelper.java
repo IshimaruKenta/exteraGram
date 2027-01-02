@@ -68,7 +68,7 @@ public final class MainTabsUiHelper {
     private static final int MATERIAL3_NAV_BAR_LABEL_HEIGHT_DP = 16;
     private static final float MATERIAL3_NAV_BAR_LABEL_LETTER_SPACING = 0.04166667f;
     private static final float MATERIAL3_NAV_BAR_ACTIVE_INDICATOR_ALPHA = 0.18f;
-    private static final float MATERIAL3_NAV_BAR_ACTIVE_INDICATOR_COLORFUL_ALPHA = 0.34f;
+    private static final float MATERIAL3_NAV_BAR_ACTIVE_INDICATOR_COLORFUL_ALPHA = 0.28f;
     private static final float MATERIAL3_NAV_BAR_SPRING_MIN_VISIBLE_CHANGE = 0.01f;
     private static final float FLOATING_SELECTED_BACKGROUND_SCALE_FROM = 0.6f;
 

@@ -173,6 +173,7 @@ import com.exteragram.messenger.utils.chats.DeleteOwnMessagesAlert;
 import com.exteragram.messenger.utils.system.SystemUtils;
 import com.exteragram.messenger.utils.ui.ChatHeaderUiHelper;
 import com.exteragram.messenger.utils.ui.GlassUiHelper;
+import com.exteragram.messenger.utils.ui.MonetUtils;
 import com.exteragram.messenger.utils.ui.tabs.HideOnScrollTracker;
 import com.exteragram.messenger.utils.ui.tabs.MainTabsUiHelper;
 import com.exteragram.messenger.utils.ui.ProfileUiHelper;
@@ -1471,7 +1472,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             } else {
                 actionBarBackgroundColor = currentColor;
                 hasColorById = false;
-                if (AndroidUtilities.computePerceivedBrightness(getThemedColor(Theme.key_actionBarDefault)) > .8f) {
+                if (Theme.isCurrentThemeMonet(resourcesProvider) && MonetUtils.isColorfulMode()) {
+                    final boolean dark = Theme.isCurrentThemeDark();
+                    emojiColor = Theme.multAlpha(MonetUtils.getColor("primary", dark), .45f);
+                    btnColor = MonetUtils.getSecondaryContainerColor(dark);
+                    actionsTextColor = MonetUtils.getOnSecondaryContainerColor(dark);
+                } else if (AndroidUtilities.computePerceivedBrightness(getThemedColor(Theme.key_actionBarDefault)) > .8f) {
                     emojiColor = Theme.isCurrentThemeMonet(resourcesProvider) ? Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundWhiteGrayIcon), .4f) : Color.WHITE; // getThemedColor(Theme.key_windowBackgroundWhiteBlueText);
                     btnColor = Color.WHITE; // Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundWhiteBlueText), .75f);
                 } else if (AndroidUtilities.computePerceivedBrightness(getThemedColor(Theme.key_actionBarDefault)) < .2f) {
