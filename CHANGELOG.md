@@ -1,5 +1,10 @@
 # Changelog
 
+## 13.5.0 (7494)
+
+- Synced with upstream `exteraSquad/exteraGram` `13.5.0` (341 upstream commits, including semantic Monet themes, `tlgen` migration, and CI runner hardening).
+- Preserved all custom fork changes: `ProfileActivity` / `SharedMediaLayout` / `ProfileUiHelper` scroll-reset fixes, "Ban from the group" bar restoration, Groups in common fixes, Colorful Mode toggle, `.custom` side-by-side debug package, and persistent GitHub Releases CI signing.
+
 ## 13.2.6 (7307)
 
 - Hardened group/channel `ProfileActivity` and `SharedMediaLayout` scroll preservation so returning from a nested fragment (such as a member's profile) keeps the exact `RecyclerListView` scroll position and collapsed header offset across transitions, re-measures, and background list updates.
