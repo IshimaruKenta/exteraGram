@@ -205,7 +205,7 @@ object MonetUtils {
             if (colorKey.startsWith("mR") || colorKey.startsWith("mG")) {
                 colorValue = harmonize(colorValue)
             } else if (isColorfulMode()) {
-                colorValue = applyColorfulRefinement(colorKey, colorValue)
+                colorValue = applyColorfulRefinement(colorKey, colorValue, dark)
             }
 
             if (colorValue != 0) {
@@ -349,35 +349,38 @@ object MonetUtils {
     fun isColorfulMode(): Boolean = colorfulMonet
 
     @JvmStatic
+    @JvmOverloads
     @ColorInt
-    fun applyColorfulRefinement(colorKey: String, @ColorInt color: Int): Int {
+    fun applyColorfulRefinement(colorKey: String, @ColorInt color: Int, dark: Boolean = false): Int {
         if (!isSupported()) {
             return color
         }
-        val tintAccent by lazy { ColorTones.boostChroma(getHarmonizeContextColor(), 1.45, 36.0, 96.0) }
+        val tintAccent by lazy { ColorTones.boostChroma(getHarmonizeContextColor(), 1.75, 56.0, 100.0) }
         return when {
-            colorKey.startsWith("a1_") || colorKey == "primary" || colorKey == "primaryContainer" || colorKey == "inversePrimary" || colorKey == "primaryFixed" || colorKey == "primaryFixedDim" ->
-                ColorTones.boostChroma(color, 1.42, 32.0, 96.0)
+            colorKey.startsWith("a1_") || colorKey == "primary" || colorKey == "inversePrimary" || colorKey == "primaryFixed" || colorKey == "primaryFixedDim" ->
+                ColorTones.boostChroma(color, 1.65, 48.0, 96.0)
+            colorKey == "primaryContainer" ->
+                ColorTones.boostChroma(color, 1.70, 48.0, 96.0)
             colorKey == "onPrimary" || colorKey == "onPrimaryContainer" || colorKey == "onPrimaryFixed" || colorKey == "onPrimaryFixedVariant" ->
-                ColorTones.boostChroma(color, 1.25, 20.0, 84.0)
+                ColorTones.boostChroma(color, 1.35, 24.0, 84.0)
             colorKey.startsWith("a2_") || colorKey == "secondary" || colorKey == "secondaryContainer" || colorKey == "secondaryFixed" || colorKey == "secondaryFixedDim" ->
-                ColorTones.boostChroma(color, 1.48, 28.0, 88.0)
+                ColorTones.boostChroma(color, 1.85, 42.0, 88.0)
             colorKey == "onSecondary" || colorKey == "onSecondaryContainer" || colorKey == "onSecondaryFixed" || colorKey == "onSecondaryFixedVariant" ->
-                ColorTones.boostChroma(color, 1.25, 18.0, 80.0)
+                ColorTones.boostChroma(color, 1.35, 22.0, 82.0)
             colorKey.startsWith("a3_") || colorKey == "tertiary" || colorKey == "tertiaryContainer" || colorKey == "tertiaryFixed" || colorKey == "tertiaryFixedDim" ->
-                ColorTones.boostChroma(color, 1.42, 26.0, 90.0)
+                ColorTones.boostChroma(color, 1.60, 38.0, 90.0)
             colorKey == "onTertiary" || colorKey == "onTertiaryContainer" || colorKey == "onTertiaryFixed" || colorKey == "onTertiaryFixedVariant" ->
-                ColorTones.boostChroma(color, 1.25, 18.0, 82.0)
+                ColorTones.boostChroma(color, 1.35, 22.0, 82.0)
             colorKey == "surfaceContainerLowest" ->
-                ColorTones.tintSurface(color, tintAccent, 0.10f)
+                ColorTones.tintSurface(color, tintAccent, if (dark) 0.22f else 0.10f)
             colorKey.startsWith("n1_") || colorKey == "background" || colorKey == "surface" || colorKey == "surfaceDim" || colorKey == "surfaceContainerLow" ->
-                ColorTones.tintSurface(color, tintAccent, 0.18f)
+                ColorTones.tintSurface(color, tintAccent, if (dark) 0.32f else 0.18f)
             colorKey == "surfaceContainer" ->
-                ColorTones.tintSurface(color, tintAccent, 0.22f)
+                ColorTones.tintSurface(color, tintAccent, if (dark) 0.38f else 0.24f)
             colorKey.startsWith("n2_") || colorKey == "surfaceVariant" || colorKey == "surfaceBright" || colorKey == "surfaceContainerHigh" ->
-                ColorTones.tintSurface(color, tintAccent, 0.26f)
+                ColorTones.tintSurface(color, tintAccent, if (dark) 0.44f else 0.28f)
             colorKey == "surfaceContainerHighest" ->
-                ColorTones.tintSurface(color, tintAccent, 0.30f)
+                ColorTones.tintSurface(color, tintAccent, if (dark) 0.48f else 0.32f)
             else -> color
         }
     }
@@ -540,85 +543,43 @@ object MonetUtils {
     @JvmStatic
     @ColorInt
     fun getTertiaryContainerColor(isDark: Boolean): Int {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val base = ApplicationLoader.applicationContext.getColor(
-                if (isDark) android.R.color.system_tertiary_container_dark else android.R.color.system_tertiary_container_light
-            )
-            return if (isColorfulMode()) ColorTones.boostChroma(base, 1.40, 26.0, 90.0) else base
-        }
-        return getColor(if (isDark) "a3_700" else "a3_100")
+        return getColor("tertiaryContainer", isDark)
     }
 
     @JvmStatic
     @ColorInt
     fun getOnTertiaryContainerColor(isDark: Boolean): Int {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val base = ApplicationLoader.applicationContext.getColor(
-                if (isDark) android.R.color.system_on_tertiary_container_dark else android.R.color.system_on_tertiary_container_light
-            )
-            return if (isColorfulMode()) ColorTones.boostChroma(base, 1.25, 18.0, 82.0) else base
-        }
-        return getColor(if (isDark) "a3_100" else "a3_900")
+        return getColor("onTertiaryContainer", isDark)
     }
 
     @JvmStatic
     @ColorInt
     fun getSurfaceContainerLowestColor(isDark: Boolean): Int {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val base = ApplicationLoader.applicationContext.getColor(
-                if (isDark) android.R.color.system_surface_container_lowest_dark else android.R.color.system_surface_container_lowest_light
-            )
-            return if (isColorfulMode()) ColorTones.tintSurface(base, getHarmonizeContextColor(), 0.08f) else base
-        }
-        return getColor(if (isDark) "mBlack" else "mWhite")
+        return getColor("surfaceContainerLowest", isDark)
     }
 
     @JvmStatic
     @ColorInt
     fun getSurfaceContainerLowColor(isDark: Boolean): Int {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val base = ApplicationLoader.applicationContext.getColor(
-                if (isDark) android.R.color.system_surface_container_low_dark else android.R.color.system_surface_container_low_light
-            )
-            return if (isColorfulMode()) ColorTones.tintSurface(base, getHarmonizeContextColor(), 0.14f) else base
-        }
-        return getColor(if (isDark) "n1_900" else "n1_10")
+        return getColor("surfaceContainerLow", isDark)
     }
 
     @JvmStatic
     @ColorInt
     fun getSurfaceContainerColor(isDark: Boolean): Int {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val base = ApplicationLoader.applicationContext.getColor(
-                if (isDark) android.R.color.system_surface_container_dark else android.R.color.system_surface_container_light
-            )
-            return if (isColorfulMode()) ColorTones.tintSurface(base, getHarmonizeContextColor(), 0.18f) else base
-        }
-        return getColor(if (isDark) "n2_900" else "n1_50")
+        return getColor("surfaceContainer", isDark)
     }
 
     @JvmStatic
     @ColorInt
     fun getSurfaceContainerHighColor(isDark: Boolean): Int {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val base = ApplicationLoader.applicationContext.getColor(
-                if (isDark) android.R.color.system_surface_container_high_dark else android.R.color.system_surface_container_high_light
-            )
-            return if (isColorfulMode()) ColorTones.tintSurface(base, getHarmonizeContextColor(), 0.22f) else base
-        }
-        return getColor(if (isDark) "n1_800" else "n2_50")
+        return getColor("surfaceContainerHigh", isDark)
     }
 
     @JvmStatic
     @ColorInt
     fun getSurfaceContainerHighestColor(isDark: Boolean): Int {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val base = ApplicationLoader.applicationContext.getColor(
-                if (isDark) android.R.color.system_surface_container_highest_dark else android.R.color.system_surface_container_highest_light
-            )
-            return if (isColorfulMode()) ColorTones.tintSurface(base, getHarmonizeContextColor(), 0.26f) else base
-        }
-        return getColor(if (isDark) "n2_800" else "n2_100")
+        return getColor("surfaceContainerHighest", isDark)
     }
 
     @JvmStatic

@@ -1,5 +1,9 @@
 # Changelog
 
+## 13.5.1 (7495)
+
+- Restored vibrant Colorful Mode chroma boost and dark/light surface tinting for `surface`, `surfaceContainer*`, `primaryContainer`, `secondaryContainer`, floating toolbar, and active navigation bar pill tokens so Monet palettes look rich instead of muted slate.
+
 ## 13.5.0 (7494)
 
 - Synced with upstream `exteraSquad/exteraGram` `13.5.0` (341 upstream commits, including semantic Monet themes, `tlgen` migration, and CI runner hardening).

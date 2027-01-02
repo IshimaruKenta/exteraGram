@@ -104,8 +104,9 @@ public final class FloatingToolbarItem {
         final int selectedContent;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && Theme.isCurrentThemeMonet(resourcesProvider)) {
             final boolean dark = !ColorTones.isLightSurface(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
-            container = MonetUtils.getSecondaryContainerColor(dark);
-            selectedContent = MonetUtils.getOnSecondaryContainerColor(dark);
+            final boolean colorful = MonetUtils.isColorfulMode();
+            container = colorful ? MonetUtils.getPrimaryContainerColor(dark) : MonetUtils.getSecondaryContainerColor(dark);
+            selectedContent = colorful ? MonetUtils.getOnPrimaryContainerColor(dark) : MonetUtils.getOnSecondaryContainerColor(dark);
         } else {
             container = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider);
             selectedContent = Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider);
